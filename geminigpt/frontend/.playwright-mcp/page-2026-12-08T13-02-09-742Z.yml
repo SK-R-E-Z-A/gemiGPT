@@ -1,0 +1,27 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: GeminiGPT
+      - generic [ref=e11]: v0.1.0
+    - button "New Conversation" [ref=e14]
+    - generic [ref=e18]:
+      - generic [ref=e19]: Recent Chats
+      - button "Welcome to GeminiGPT" [ref=e20]
+    - generic [ref=e24]:
+      - generic [ref=e25]: Zero-Trust AES Encrypted
+      - button "API Credentials" [ref=e29]
+  - generic [ref=e35]:
+    - banner [ref=e36]:
+      - generic [ref=e38]:
+        - generic [ref=e39]: Dual-Model Parallel Dispatch
+        - generic [ref=e44]: •
+        - generic [ref=e45]: OpenAI (GPT-4o) + Google Gemini (1.5 Pro)
+      - generic [ref=e46]: Deterministic Synthesis Active
+    - generic [ref=e52]:
+      - heading "Welcome to GeminiGPT" [level=2] [ref=e57]
+      - paragraph [ref=e58]: Ask any question or submit a prompt. GeminiGPT dispatches your request concurrently to multiple frontier AI models, verifies results, and synthesizes a unified, robust answer.
+    - generic [ref=e59]:
+      - generic [ref=e60]:
+        - textbox "Message GeminiGPT (dispatches to OpenAI + Gemini concurrently)..." [ref=e61]
+        - button [disabled] [ref=e62]
+      - generic [ref=e66]: GeminiGPT uses zero-trust encrypted API keys and deterministic multi-model synthesis. Press Enter to send.
