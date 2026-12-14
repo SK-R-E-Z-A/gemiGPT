@@ -5,7 +5,7 @@ import { SettingsModal } from './components/SettingsModal'
 import { AuthModal } from './components/AuthModal'
 import type { Message, Conversation } from './types'
 
-const API_BASE = 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
 export function App() {
   const [conversations, setConversations] = useState<Conversation[]>([
