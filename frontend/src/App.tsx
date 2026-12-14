@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { ChatWindow } from './components/ChatWindow'
 import { SettingsModal } from './components/SettingsModal'
@@ -9,7 +9,7 @@ const API_BASE = 'http://localhost:8000';
 
 export function App() {
   const [conversations, setConversations] = useState<Conversation[]>([
-    { id: 1, title: 'Welcome to GeminiGPT', updated_at: new Date().toISOString() }
+    { id: 1, title: 'Welcome to GeminiGPT', updated_at: '' }
   ])
   const [activeId, setActiveId] = useState<number | null>(1)
   const [messagesPerChat, setMessagesPerChat] = useState<Record<number, Message[]>>({
@@ -18,20 +18,12 @@ export function App() {
   const [loading, setLoading] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [showAuth, setShowAuth] = useState(false)
-  const [authToken, setAuthToken] = useState<string | null>(null);
-  const [userId, setUserId] = useState<number | null>(null);
-
-  useEffect(() => {
-    const storedToken = localStorage.getItem('authToken');
-    const storedUserId = localStorage.getItem('userId');
-    if (storedToken && storedUserId) {
-      setAuthToken(storedToken);
-      setUserId(Number(storedUserId));
-    } else {
-      setShowAuth(true);
-    }
-  }, []);
+  const [authToken, setAuthToken] = useState<string | null>(() => localStorage.getItem('authToken'))
+  const [userId, setUserId] = useState<number | null>(() => {
+    const stored = localStorage.getItem('userId')
+    return stored ? Number(stored) : null
+  })
+  const [showAuth, setShowAuth] = useState(() => !localStorage.getItem('authToken'))
 
   const messages = activeId !== null ? messagesPerChat[activeId] || [] : []
 

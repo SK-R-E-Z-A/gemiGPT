@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' http://localhost:8000"
+      "csp": "default-src 'self'; connect-src 'self' http://localhost:8000 https://*.onrender.com"
     }
   },
   "bundle": {
