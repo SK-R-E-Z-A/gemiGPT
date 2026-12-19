@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { Send, Bot, User, Sparkles, Cpu, AlertCircle, CheckCircle2, Layers, Menu } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { AlertCircle, Bot, CheckCircle2, Cpu, Layers, Menu, Send, Sparkles, User } from 'lucide-react'
 import type { Message } from '../types'
 
 interface ChatWindowProps {
@@ -19,220 +19,283 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const [activeTabPerMessage, setActiveTabPerMessage] = useState<Record<number, string>>({})
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   useEffect(() => {
-    scrollToBottom()
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!input.trim() || loading) return
-    onSendMessage(input)
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
+    const content = input.trim()
+    if (!content || loading) return
+    onSendMessage(content)
     setInput('')
   }
 
-  const setTab = (msgIndex: number, tab: string) => {
-    setActiveTabPerMessage((prev) => ({ ...prev, [msgIndex]: tab }))
+  const setTab = (messageIndex: number, provider: string) => {
+    setActiveTabPerMessage((previous) => ({ ...previous, [messageIndex]: provider }))
   }
 
   return (
-    <div className="flex-1 flex flex-col h-screen bg-black text-gray-100 overflow-hidden">
-      {/* Top Navbar */}
-      <header data-tauri-drag-region className="h-14 border-b border-gray-800 bg-black backdrop-blur flex items-center justify-between px-4 z-10">
-        <div className="flex items-center">
+    <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden bg-[#08090b] text-gray-100">
+      <a
+        href="#composer"
+        className="sr-only z-50 rounded-md bg-white px-3 py-2 text-sm font-medium text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to message composer
+      </a>
+
+      <header
+        data-tauri-drag-region
+        className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0c0e11]/95 px-4 sm:px-6"
+      >
+        <div className="flex min-w-0 items-center gap-3">
           <button
+            type="button"
             onClick={onToggleSidebar}
-            className="md:hidden text-gray-400 hover:text-white mr-3"
+            aria-label="Open conversations"
+            title="Open conversations"
+            className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 md:hidden"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-1.5 bg-red-950/80 border border-red-800 text-red-300 px-3 py-1 rounded-full text-xs font-medium">
-              <Cpu className="w-3.5 h-3.5" />
-              <span>Dual-Model Parallel Dispatch</span>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-400 ring-1 ring-inset ring-red-400/20">
+              <Cpu className="h-4 w-4" aria-hidden="true" />
             </div>
-            <span className="text-gray-500 hidden sm:inline">•</span>
-            <span className="text-xs text-gray-400 hidden sm:inline">OpenAI (GPT-4o) + Google Gemini (1.5 Pro)</span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold tracking-tight text-white">GeminiGPT</p>
+              <p className="truncate text-xs text-gray-500">OpenAI + Gemini in parallel</p>
+            </div>
           </div>
         </div>
-        <div className="flex items-center space-x-2 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-900 px-2.5 py-1 rounded-md">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Deterministic Synthesis Active</span>
+        <div
+          role="status"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1.5 text-xs text-emerald-300"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+          <span className="hidden sm:inline">Synthesis ready</span>
+          <span className="sm:hidden">Ready</span>
         </div>
       </header>
 
-      {/* Message Feed */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-400">
-              <Cpu className="w-8 h-8" />
-            </div>
-            <h2 className="text-xl font-bold text-white">Welcome to GeminiGPT</h2>
-            <p className="text-sm text-gray-400">
-              Ask any question or submit a prompt. GeminiGPT dispatches your request concurrently to multiple frontier AI models, verifies results, and synthesizes a unified, robust answer.
-            </p>
-          </div>
-        ) : (
-          messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex space-x-4 max-w-4xl mx-auto ${
-                msg.role === 'user' ? 'justify-end' : 'justify-start'
-              }`}
-            >
-              {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0 mt-1 shadow-md shadow-red-900/30">
-                  <Bot className="w-5 h-5" />
+      <main id="main-content" className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-10">
+          {messages.length === 0 ? (
+            <section className="flex flex-1 flex-col justify-center py-10">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-red-400/20 bg-red-400/[0.07] px-3 py-1.5 text-xs font-medium text-red-300">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Two answers, one clearer answer
                 </div>
-              )}
-
+                <h1 className="mt-6 max-w-xl text-3xl font-semibold tracking-[-0.03em] text-pretty text-white sm:text-5xl">
+                  A second opinion for every prompt.
+                </h1>
+                <p className="mt-5 max-w-xl text-base leading-7 text-gray-400 text-pretty">
+                  Ask a question once. GeminiGPT compares OpenAI and Gemini in parallel, then surfaces what they agree on and where they differ.
+                </p>
+                <div className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-white/[0.025] py-4">
+                  <div className="px-4">
+                    <p className="text-sm font-medium text-white">2 models</p>
+                    <p className="mt-1 text-xs text-gray-500">Independent views</p>
+                  </div>
+                  <div className="px-4">
+                    <p className="text-sm font-medium text-white">1 answer</p>
+                    <p className="mt-1 text-xs text-gray-500">Deterministic merge</p>
+                  </div>
+                  <div className="px-4">
+                    <p className="text-sm font-medium text-white">Clear gaps</p>
+                    <p className="mt-1 text-xs text-gray-500">Disagreement stays visible</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : (
+            messages.map((message, index) => (
               <div
-                className={`flex-1 rounded-2xl p-5 ${
-                  msg.role === 'user'
-                    ? 'bg-red-600 text-white max-w-xl rounded-tr-none'
-                    : 'bg-black border border-gray-800 text-gray-200 rounded-tl-none shadow-lg'
-                }`}
+                key={index}
+                className={`flex min-w-0 gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
-                {msg.role === 'user' ? (
-                  <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                ) : (
-                  <div className="space-y-4">
-                    {/* Synthesis Unified Answer */}
-                    <div className="prose prose-invert max-w-none text-gray-200">
-                      <div className="text-xs uppercase font-bold tracking-wider text-red-400 mb-1.5 flex items-center space-x-1.5">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Unified Synthesis</span>
-                      </div>
-                      <div className="whitespace-pre-wrap leading-relaxed bg-black p-4 rounded-xl border border-gray-800">
-                        {msg.content}
-                      </div>
-                    </div>
+                {message.role === 'assistant' && (
+                  <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-950/40">
+                    <Bot className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                )}
 
-                    {/* Per-Provider Perspective Breakdown */}
-                    {msg.synthesis && msg.synthesis.per_provider && msg.synthesis.per_provider.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-gray-800">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-semibold text-gray-400 flex items-center space-x-1.5">
-                            <Layers className="w-3.5 h-3.5 text-red-400" />
-                            <span>Individual Model Perspectives</span>
-                          </span>
-                          <div className="flex space-x-1 bg-black p-1 rounded-lg border border-gray-800">
-                            {msg.synthesis.per_provider.map((p) => {
-                              const tabKey = p.provider
-                              const currentTab = activeTabPerMessage[idx] || msg.synthesis?.per_provider[0]?.provider
-                              const isActive = currentTab === tabKey
-                              return (
-                                <button
-                                  key={p.provider}
-                                  onClick={() => setTab(idx, tabKey)}
-                                  className={`text-xs px-3 py-1 rounded-md font-medium transition-colors ${
-                                    isActive
-                                      ? 'bg-red-600 text-white shadow'
-                                      : 'text-gray-400 hover:text-gray-200'
-                                  }`}
-                                >
-                                  {p.provider.toUpperCase()} ({p.model})
-                                </button>
-                              )
-                            })}
+                <article
+                  className={`min-w-0 ${
+                    message.role === 'user'
+                      ? 'max-w-2xl rounded-2xl rounded-tr-md bg-red-500 px-5 py-4 text-white shadow-lg shadow-red-950/20'
+                      : 'w-full max-w-4xl rounded-2xl rounded-tl-md border border-white/[0.08] bg-[#101317] px-5 py-5 shadow-xl shadow-black/10 sm:px-6'
+                  }`}
+                >
+                  {message.role === 'user' ? (
+                    <p className="whitespace-pre-wrap break-words text-[15px] leading-7">{message.content}</p>
+                  ) : (
+                    <div className="space-y-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                            <Sparkles className="h-4 w-4 text-red-400" aria-hidden="true" />
+                            Unified answer
                           </div>
+                          <p className="mt-1 text-xs text-gray-500">Synthesized from independent model responses</p>
                         </div>
-
-                        {/* Active Provider Tab Content */}
-                        {(() => {
-                          const currentTab = activeTabPerMessage[idx] || msg.synthesis?.per_provider[0]?.provider
-                          const providerData = msg.synthesis.per_provider.find((p) => p.provider === currentTab)
-                          if (!providerData) return null
-
-                          return (
-                            <div className="bg-black border border-gray-800/80 rounded-xl p-4 text-sm space-y-2">
-                              <div className="flex items-center justify-between text-xs text-gray-400 border-b border-gray-800/60 pb-2">
-                                <span className="font-medium text-gray-300 flex items-center space-x-1">
-                                  {providerData.success ? (
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                                  ) : (
-                                    <AlertCircle className="w-3.5 h-3.5 text-red-400" />
-                                  )}
-                                  <span>{providerData.provider} / {providerData.model}</span>
-                                </span>
-                                <span>
-                                  Tokens: {providerData.prompt_tokens} in / {providerData.completion_tokens} out
-                                </span>
-                              </div>
-                              <p className="whitespace-pre-wrap text-gray-300 pt-1">
-                                {providerData.content || providerData.error || 'No content returned.'}
-                              </p>
-                            </div>
-                          )
-                        })()}
+                        {message.synthesis?.degraded && (
+                          <div className="flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-300">
+                            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            One model unavailable
+                          </div>
+                        )}
                       </div>
-                    )}
+
+                      <div className="whitespace-pre-wrap break-words text-[15px] leading-7 text-gray-200">
+                        {message.content}
+                      </div>
+
+                      {message.synthesis?.failed_providers.length ? (
+                        <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4 text-xs text-gray-500" role="status">
+                          <AlertCircle className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                          <span>
+                            Unavailable: {message.synthesis.failed_providers.map((provider) => provider.provider).join(', ')}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      {message.synthesis?.per_provider.length ? (
+                        <div className="border-t border-white/[0.07] pt-5">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-2 text-xs font-medium text-gray-400">
+                              <Layers className="h-3.5 w-3.5 text-gray-500" aria-hidden="true" />
+                              Model perspectives
+                            </div>
+                            <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-white/[0.08] bg-black/20 p-1" role="tablist" aria-label="Model perspectives">
+                              {message.synthesis.per_provider.map((provider) => {
+                                const currentTab = activeTabPerMessage[index] || message.synthesis?.per_provider[0]?.provider
+                                const isActive = currentTab === provider.provider
+                                const tabId = `provider-tab-${index}-${provider.provider}`
+                                return (
+                                  <button
+                                    key={provider.provider}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    aria-controls={`provider-panel-${index}`}
+                                    id={tabId}
+                                    onClick={() => setTab(index, provider.provider)}
+                                    className={`shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 ${
+                                      isActive
+                                        ? 'bg-white/[0.1] text-white shadow-sm'
+                                        : 'text-gray-500 hover:bg-white/[0.05] hover:text-gray-300'
+                                    }`}
+                                  >
+                                    {provider.provider}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+
+                          {(() => {
+                            const currentTab = activeTabPerMessage[index] || message.synthesis?.per_provider[0]?.provider
+                            const providerData = message.synthesis?.per_provider.find((provider) => provider.provider === currentTab)
+                            if (!providerData) return null
+                            const tabId = `provider-tab-${index}-${providerData.provider}`
+
+                            return (
+                              <div
+                                id={`provider-panel-${index}`}
+                                role="tabpanel"
+                                aria-labelledby={tabId}
+                                className="mt-3 rounded-xl border border-white/[0.07] bg-black/20 p-4"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3 text-xs text-gray-500">
+                                  <span className="flex items-center gap-1.5 font-medium text-gray-300">
+                                    {providerData.success ? (
+                                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                                    ) : (
+                                      <AlertCircle className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
+                                    )}
+                                    {providerData.provider} · {providerData.model}
+                                  </span>
+                                  <span className="tabular-nums">
+                                    {providerData.prompt_tokens} in · {providerData.completion_tokens} out
+                                  </span>
+                                </div>
+                                <p className="whitespace-pre-wrap break-words pt-3 text-sm leading-6 text-gray-300">
+                                  {providerData.content || providerData.error || 'No content returned.'}
+                                </p>
+                              </div>
+                            )
+                          })()}
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </article>
+
+                {message.role === 'user' && (
+                  <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-white/[0.06] text-gray-300">
+                    <User className="h-4 w-4" aria-hidden="true" />
                   </div>
                 )}
               </div>
+            ))
+          )}
 
-              {msg.role === 'user' && (
-                <div className="w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center text-gray-300 shrink-0 mt-1 border border-gray-700">
-                  <User className="w-5 h-5" />
-                </div>
-              )}
+          {loading && (
+            <div className="flex gap-3" role="status" aria-live="polite">
+              <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-500/70 text-white">
+                <Bot className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="flex items-center gap-3 rounded-2xl rounded-tl-md border border-white/[0.08] bg-[#101317] px-5 py-4 text-sm text-gray-400">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-400 border-t-transparent" aria-hidden="true" />
+                Comparing responses…
+              </div>
             </div>
-          ))
-        )}
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+      </main>
 
-        {loading && (
-          <div className="flex space-x-4 max-w-4xl mx-auto justify-start animate-pulse">
-            <div className="w-8 h-8 rounded-lg bg-red-600/50 flex items-center justify-center text-white shrink-0 mt-1">
-              <Bot className="w-5 h-5" />
-            </div>
-            <div className="bg-black border border-gray-800 p-5 rounded-2xl rounded-tl-none flex items-center space-x-3 text-gray-400">
-              <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm font-medium">Dispatching parallel queries to OpenAI & Gemini, synthesizing results...</span>
+      <footer className="shrink-0 border-t border-white/[0.08] bg-[#0c0e11] px-4 py-4 sm:px-6">
+        <form id="composer" onSubmit={handleSubmit} className="mx-auto max-w-4xl" aria-label="Send a message">
+          <div className="relative rounded-2xl border border-white/[0.12] bg-[#15181d] shadow-2xl shadow-black/20 transition-colors focus-within:border-red-400/50 focus-within:ring-2 focus-within:ring-red-500/15">
+            <textarea
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  handleSubmit(event)
+                }
+              }}
+              aria-label="Message GeminiGPT"
+              placeholder="Ask something worth comparing…"
+              rows={2}
+              className="w-full resize-none bg-transparent px-4 pb-12 pt-4 text-[15px] leading-6 text-gray-100 placeholder-gray-600 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || loading}
+              aria-label="Send message"
+              title="Send message"
+              className={`absolute bottom-3 right-3 rounded-xl p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d] ${
+                !input.trim() || loading
+                  ? 'cursor-not-allowed bg-white/[0.06] text-gray-600'
+                  : 'bg-red-500 text-white shadow-lg shadow-red-950/30 hover:bg-red-400'
+              }`}
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="absolute bottom-3 left-4 text-[11px] text-gray-600">
+              Enter to send · Shift+Enter for a new line
             </div>
           </div>
-        )}
-
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Input Box */}
-      <div className="p-4 border-t border-gray-800 bg-black backdrop-blur">
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto relative flex items-center">
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                handleSubmit(e)
-              }
-            }}
-            placeholder="Message GeminiGPT (dispatches to OpenAI + Gemini concurrently)..."
-            rows={1}
-            className="w-full bg-black border border-gray-800 rounded-xl pl-4 pr-14 py-3.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none shadow-inner"
-          />
-          <button
-            type="submit"
-            disabled={!input.trim() || loading}
-            className={`absolute right-3 p-2 rounded-lg transition-colors ${
-              !input.trim() || loading
-                ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-500 text-white shadow-md'
-            }`}
-          >
-            <Send className="w-4 h-4" />
-          </button>
+          <p className="mt-2 text-center text-[11px] text-gray-600">
+            Your credentials are encrypted before storage. Responses are compared, not silently merged.
+          </p>
         </form>
-        <div className="text-center mt-2">
-          <span className="text-[11px] text-gray-500">
-            GeminiGPT uses zero-trust encrypted API keys and deterministic multi-model synthesis. Press Enter to send.
-          </span>
-        </div>
-      </div>
+      </footer>
     </div>
   )
 }

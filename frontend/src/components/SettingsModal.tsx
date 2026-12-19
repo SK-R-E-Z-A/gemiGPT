@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { X, Key, Save } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { Key, Save, X } from 'lucide-react'
 
 interface SettingsModalProps {
   onClose: () => void
@@ -10,53 +10,87 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
   const [openaiKey, setOpenaiKey] = useState('')
   const [geminiKey, setGeminiKey] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleEscape)
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [onClose])
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault()
     onSave({ openai_key: openaiKey, gemini_key: geminiKey })
   }
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg shadow-2xl">
-        <div className="flex items-center justify-between p-4 border-b border-gray-800">
-          <h3 className="text-lg font-semibold text-white flex items-center space-x-2">
-            <Key className="w-5 h-5 text-amber-400" />
-            <span>API Credentials</span>
-          </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
-            <X className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/75 p-4 backdrop-blur-sm" role="presentation">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="credentials-title"
+        aria-describedby="credentials-description"
+        className="w-full max-w-lg rounded-2xl border border-white/[0.1] bg-[#15181d] shadow-2xl shadow-black/50"
+      >
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/10 text-amber-300 ring-1 ring-inset ring-amber-300/20">
+              <Key className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 id="credentials-title" className="text-base font-semibold text-white">API credentials</h2>
+              <p className="text-xs text-gray-500">Connect the models you want to compare</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close API credentials"
+            title="Close"
+            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
+          <p id="credentials-description" className="text-sm leading-6 text-gray-400">
+            Your keys are encrypted by the backend before they are stored. Add one or both providers to enable parallel responses.
+          </p>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">OpenAI API Key</label>
+            <label htmlFor="openai-key" className="mb-2 block text-sm font-medium text-gray-300">OpenAI API key</label>
             <input
+              id="openai-key"
+              name="openai_key"
               type="password"
               value={openaiKey}
-              onChange={(e) => setOpenaiKey(e.target.value)}
-              className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white focus:ring-2 focus:ring-red-500 outline-none"
-              placeholder="sk-..."
+              onChange={(event) => setOpenaiKey(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="sk-proj-…"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#0d0f12] px-3.5 py-3 text-sm text-white placeholder-gray-600 transition-colors focus:border-red-400/60 focus:outline-none focus:ring-2 focus:ring-red-500/20"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-1">Google Gemini API Key</label>
+            <label htmlFor="gemini-key" className="mb-2 block text-sm font-medium text-gray-300">Google Gemini API key</label>
             <input
+              id="gemini-key"
+              name="gemini_key"
               type="password"
               value={geminiKey}
-              onChange={(e) => setGeminiKey(e.target.value)}
-              className="w-full bg-gray-950 border border-gray-800 rounded-lg p-3 text-white focus:ring-2 focus:ring-red-500 outline-none"
-              placeholder="AIza..."
+              onChange={(event) => setGeminiKey(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="AIza…"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#0d0f12] px-3.5 py-3 text-sm text-white placeholder-gray-600 transition-colors focus:border-red-400/60 focus:outline-none focus:ring-2 focus:ring-red-500/20"
             />
           </div>
-          <div className="pt-4">
-            <button
-              type="submit"
-              className="w-full flex items-center justify-center space-x-2 bg-red-600 hover:bg-red-500 text-white font-medium py-3 rounded-lg transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              <span>Save & Encrypt</span>
-            </button>
-          </div>
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 text-sm font-semibold text-white shadow-lg shadow-red-950/25 transition-colors hover:bg-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d]"
+          >
+            <Save className="h-4 w-4" aria-hidden="true" />
+            Save credentials
+          </button>
         </form>
       </div>
     </div>
