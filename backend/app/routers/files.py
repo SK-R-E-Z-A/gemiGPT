@@ -11,6 +11,7 @@ from app.services.files import (
     save_attachment,
     list_attachments,
     get_attachment_path,
+    MAX_FILE_SIZE,
     UPLOAD_DIR,
 )
 from app.services.security import get_current_user
@@ -37,14 +38,22 @@ async def upload_file(
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
 
+    # Reject oversized uploads up front (before buffering the whole body).
+    limit_mb = MAX_FILE_SIZE // (1024 * 1024)
+    if file.size is not None and file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail=f"File exceeds {limit_mb} MB limit")
+
     file_bytes = await file.read()
-    attachment = save_attachment(
-        db,
-        conversation_id=conversation_id,
-        filename=file.filename or "upload",
-        content_type=file.content_type or "application/octet-stream",
-        file_bytes=file_bytes,
-    )
+    try:
+        attachment = save_attachment(
+            db,
+            conversation_id=conversation_id,
+            filename=file.filename or "upload",
+            content_type=file.content_type or "application/octet-stream",
+            file_bytes=file_bytes,
+        )
+    except ValueError as exc:  # backstop size check inside the service
+        raise HTTPException(status_code=413, detail=str(exc))
     return {
         "id": attachment.id,
         "filename": attachment.filename,

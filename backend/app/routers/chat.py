@@ -168,6 +168,57 @@ async def chat(
     return result
 
 
+@router.get("/conversations")
+def list_conversations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[dict]:
+    """List the authenticated user's conversations, most recently updated first."""
+    rows = (
+        db.query(Conversation)
+        .filter(Conversation.user_id == current_user.id)
+        .order_by(Conversation.updated_at.desc())
+        .all()
+    )
+    return [
+        {
+            "id": c.id,
+            "title": c.title,
+            "updated_at": c.updated_at.isoformat() if c.updated_at else "",
+        }
+        for c in rows
+    ]
+
+
+@router.get("/conversations/{conversation_id}/messages")
+def list_messages(
+    conversation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[dict]:
+    """Return the messages of a conversation the user owns."""
+    conversation = (
+        db.query(Conversation)
+        .filter(
+            Conversation.id == conversation_id,
+            Conversation.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found",
+        )
+    history = (
+        db.query(Message)
+        .filter(Message.conversation_id == conversation_id)
+        .order_by(Message.created_at)
+        .all()
+    )
+    return [{"role": m.role, "content": m.content} for m in history]
+
+
 class StreamChatRequest(BaseModel):
     messages: list[dict] = Field(default=[], description="List of {role, content} entries.")
     conversation_id: int | None = None

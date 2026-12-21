@@ -77,7 +77,8 @@ async def stream_gemini(
     max_tokens: int = 1500,
 ) -> AsyncIterator[str]:
     """Stream Gemini generateContent tokens as text chunks."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?key={api_key}"
+    # alt=sse is required, otherwise the endpoint returns a JSON array, not `data:` SSE lines.
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse&key={api_key}"
 
     system_parts = [m["content"] for m in messages if m.get("role") == "system"]
     turns = [m for m in messages if m.get("role") in ("user", "assistant")]

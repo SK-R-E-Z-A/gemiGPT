@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { ChatWindow } from './components/ChatWindow'
 import { SettingsModal } from './components/SettingsModal'
@@ -8,13 +8,11 @@ import type { Message, Conversation } from './types'
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
 export function App() {
-  const [conversations, setConversations] = useState<Conversation[]>([
-    { id: 1, title: 'Welcome to GeminiGPT', updated_at: '' }
-  ])
-  const [activeId, setActiveId] = useState<number | null>(1)
-  const [messagesPerChat, setMessagesPerChat] = useState<Record<number, Message[]>>({
-    1: []
-  })
+  const [conversations, setConversations] = useState<Conversation[]>([])
+  const [activeId, setActiveId] = useState<number | null>(null)
+  const [messagesPerChat, setMessagesPerChat] = useState<Record<number, Message[]>>({})
+  // Maps a local chat id -> the backend conversation id, once the chat is persisted.
+  const [serverIds, setServerIds] = useState<Record<number, number>>({})
   const [loading, setLoading] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -26,6 +24,39 @@ export function App() {
   const [showAuth, setShowAuth] = useState(() => !localStorage.getItem('authToken'))
 
   const messages = activeId !== null ? messagesPerChat[activeId] || [] : []
+
+  // Load the user's existing conversations from the backend once authenticated.
+  useEffect(() => {
+    if (!authToken) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/chat/conversations`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        })
+        if (!res.ok) return
+        const convs: Conversation[] = await res.json()
+        if (cancelled) return
+        if (convs.length === 0) {
+          // New user with no history — start them in a fresh, unsaved chat.
+          const newId = Date.now()
+          setConversations([{ id: newId, title: 'New Conversation', updated_at: new Date().toISOString() }])
+          setMessagesPerChat({ [newId]: [] })
+          setActiveId((prev) => prev ?? newId)
+          return
+        }
+        setConversations(convs)
+        // A backend conversation's local id IS its server id.
+        setServerIds(Object.fromEntries(convs.map((c) => [c.id, c.id])))
+        setActiveId((prev) => prev ?? convs[0].id)
+      } catch {
+        // Offline / backend down — leave the UI empty; sending will surface the error.
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [authToken])
 
   const handleNewChat = () => {
     const newId = Date.now()
@@ -41,6 +72,20 @@ export function App() {
 
   const handleSelectChat = (id: number) => {
     setActiveId(id)
+    // Lazy-load messages for a persisted chat we haven't fetched yet.
+    const serverId = serverIds[id]
+    if (serverId && messagesPerChat[id] === undefined && authToken) {
+      fetch(`${API_BASE}/api/v1/chat/conversations/${serverId}/messages`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      })
+        .then((res) => (res.ok ? res.json() : []))
+        .then((msgs: Message[]) => {
+          setMessagesPerChat((prev) => ({ ...prev, [id]: msgs }))
+        })
+        .catch(() => {
+          setMessagesPerChat((prev) => ({ ...prev, [id]: [] }))
+        })
+    }
   }
 
   const handleRenameChat = (id: number, newTitle: string) => {
@@ -93,8 +138,9 @@ export function App() {
           'Authorization': `Bearer ${authToken}`,
         },
         body: JSON.stringify({
-          user_id: userId,
-          conversation_id: activeId,
+          // Send the backend conversation id if this chat is already persisted,
+          // otherwise null so the backend creates one and returns its id.
+          conversation_id: serverIds[activeId] ?? null,
           prompt: content,
         }),
       })
@@ -105,6 +151,11 @@ export function App() {
       }
 
       const data = await response.json()
+
+      // Remember the backend conversation id so follow-up messages stay in the same thread.
+      if (data.conversation_id != null && serverIds[activeId] == null) {
+        setServerIds((prev) => ({ ...prev, [activeId]: data.conversation_id }))
+      }
 
       const assistantMessage: Message = {
         role: 'assistant',
