@@ -24,13 +24,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/75 p-4 backdrop-blur-sm" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/75 p-4 backdrop-blur-sm animate-fade-in" role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="credentials-title"
         aria-describedby="credentials-description"
-        className="w-full max-w-lg rounded-2xl border border-white/[0.1] bg-[#15181d] shadow-2xl shadow-black/50"
+        className="w-full max-w-lg rounded-2xl border border-white/[0.1] bg-[#15181d] shadow-2xl shadow-black/50 animate-scale-in"
       >
         <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
           <div className="flex items-center gap-3">
@@ -86,7 +86,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
           </div>
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 text-sm font-semibold text-white shadow-lg shadow-red-950/25 transition-colors hover:bg-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 text-sm font-semibold text-white shadow-lg shadow-red-950/25 transition duration-150 hover:bg-red-400 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d]"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             Save credentials

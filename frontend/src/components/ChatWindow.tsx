@@ -82,7 +82,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-10">
           {messages.length === 0 ? (
             <section className="flex flex-1 flex-col justify-center py-10">
-              <div className="max-w-2xl">
+              <div className="max-w-2xl animate-fade-up">
                 <div className="inline-flex items-center gap-2 rounded-full border border-red-400/20 bg-red-400/[0.07] px-3 py-1.5 text-xs font-medium text-red-300">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Two answers, one clearer answer
@@ -113,7 +113,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             messages.map((message, index) => (
               <div
                 key={index}
-                className={`flex min-w-0 gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                className={`flex min-w-0 gap-3 animate-fade-up ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {message.role === 'assistant' && (
                   <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white shadow-lg shadow-red-950/40">
@@ -203,10 +203,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
                             return (
                               <div
+                                key={currentTab}
                                 id={`provider-panel-${index}`}
                                 role="tabpanel"
                                 aria-labelledby={tabId}
-                                className="mt-3 rounded-xl border border-white/[0.07] bg-black/20 p-4"
+                                className="mt-3 rounded-xl border border-white/[0.07] bg-black/20 p-4 animate-fade-in"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3 text-xs text-gray-500">
                                   <span className="flex items-center gap-1.5 font-medium text-gray-300">
@@ -243,12 +244,16 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
           )}
 
           {loading && (
-            <div className="flex gap-3" role="status" aria-live="polite">
+            <div className="flex gap-3 animate-fade-up" role="status" aria-live="polite">
               <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-500/70 text-white">
                 <Bot className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="flex items-center gap-3 rounded-2xl rounded-tl-md border border-white/[0.08] bg-[#101317] px-5 py-4 text-sm text-gray-400">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-400 border-t-transparent" aria-hidden="true" />
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-red-400" style={{ animationDelay: '0ms' }} />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-red-400" style={{ animationDelay: '160ms' }} />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-red-400" style={{ animationDelay: '320ms' }} />
+                </span>
                 Comparing responses…
               </div>
             </div>
@@ -279,10 +284,10 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
               disabled={!input.trim() || loading}
               aria-label="Send message"
               title="Send message"
-              className={`absolute bottom-3 right-3 rounded-xl p-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d] ${
+              className={`absolute bottom-3 right-3 rounded-xl p-2.5 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15181d] ${
                 !input.trim() || loading
                   ? 'cursor-not-allowed bg-white/[0.06] text-gray-600'
-                  : 'bg-red-500 text-white shadow-lg shadow-red-950/30 hover:bg-red-400'
+                  : 'bg-red-500 text-white shadow-lg shadow-red-950/30 hover:bg-red-400 hover:-translate-y-0.5 active:scale-95 active:translate-y-0'
               }`}
             >
               <Send className="h-4 w-4" aria-hidden="true" />
