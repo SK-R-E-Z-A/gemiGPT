@@ -54,7 +54,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onSave })
         </div>
         <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
           <p id="credentials-description" className="text-sm leading-6 text-gray-400">
-            Your keys are encrypted by the backend before they are stored. Add one or both providers to enable parallel responses.
+            Keys are stored locally on this device and sent only to the provider they belong to. Add one or both providers. Leave a field blank to keep a previously saved key.
           </p>
           <div>
             <label htmlFor="openai-key" className="mb-2 block text-sm font-medium text-gray-300">OpenAI API key</label>

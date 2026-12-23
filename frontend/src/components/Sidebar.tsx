@@ -169,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="space-y-2 border-t border-white/[0.08] bg-black/10 p-3">
           <div className="flex items-center gap-2 rounded-lg border border-emerald-400/15 bg-emerald-400/[0.05] px-3 py-2 text-xs text-emerald-300" role="status">
             <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Keys encrypted at rest</span>
+            <span>Keys stored on this device</span>
           </div>
           <button
             type="button"

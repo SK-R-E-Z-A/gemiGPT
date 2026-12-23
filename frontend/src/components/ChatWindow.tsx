@@ -297,7 +297,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
           </div>
           <p className="mt-2 text-center text-[11px] text-gray-600">
-            Your credentials are encrypted before storage. Responses are compared, not silently merged.
+            Your keys stay on this device and go only to OpenAI and Google. Responses are compared, not silently merged.
           </p>
         </form>
       </footer>
