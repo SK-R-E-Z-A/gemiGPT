@@ -21,6 +21,8 @@ One model can be confidently wrong. Two models that reach the same answer indepe
 
 Grab the installer for your OS from the [latest release](https://github.com/SK-R-E-Z-A/gemiGPT/releases/latest).
 
+The v0.1.1 release has Windows and Linux installers. For macOS, use the [v0.1.0 release](https://github.com/SK-R-E-Z-A/gemiGPT/releases/tag/v0.1.0) until the macOS build is fixed.
+
 The desktop app talks to a backend. For local use, run the backend yourself (below). To point the app at a hosted backend, set `VITE_API_BASE` before building.
 
 ## Run it yourself
