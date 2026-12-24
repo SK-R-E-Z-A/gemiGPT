@@ -1,1 +1,0 @@
-"""GeminiGPT backend application package."""

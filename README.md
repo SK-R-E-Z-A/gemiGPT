@@ -2,7 +2,7 @@
 
 Ask once. Get both answers, then the one they agree on.
 
-GemiGPT sends your prompt to OpenAI and Gemini at the same time, then merges the two replies into one. Where the models agree, you see the consensus. Where they don't, you see both sides. Every API key is encrypted at rest, and nothing leaves your machine except the calls to the models you configured.
+GemiGPT sends your prompt to OpenAI and Gemini at the same time, then merges the two replies into one. Where the models agree, you see the consensus. Where they don't, you see both sides. It's a standalone desktop app — no server, no account. Your API keys and chat history stay on your machine, and nothing leaves it except the calls to the models you configured.
 
 ![GemiGPT](frontend/src-tauri/icons/128x128@2x.png)
 
@@ -12,33 +12,29 @@ One model can be confidently wrong. Two models that reach the same answer indepe
 
 ## Features
 
-- **Parallel dispatch** to OpenAI and Gemini, with retries and backoff per provider
+- **Parallel dispatch** to OpenAI and Gemini, answered concurrently
 - **Deterministic synthesis**: consensus, differences, a confidence score, and a clear degraded mode when one provider fails
-- **Zero-trust credentials**: keys encrypted with Fernet (PBKDF2-HMAC-SHA256) before they touch the database
-- **Native desktop app** on Windows, macOS, and Linux via Tauri v2
+- **Standalone**: calls the providers directly from the app (via Tauri's native HTTP), so there's nothing to host and no login
+- **Local only**: your API keys and conversations live on your device, never on a server
+- **Native desktop app** built with Tauri v2
 
 ## Download
 
-Grab the installer for your OS from the [latest release](https://github.com/SK-R-E-Z-A/gemiGPT/releases/latest).
+Grab the installer from the [latest release](https://github.com/SK-R-E-Z-A/gemiGPT/releases/latest). Windows (64-bit) is the published build.
 
-The v0.1.1 release has Windows and Linux installers. For macOS, use the [v0.1.0 release](https://github.com/SK-R-E-Z-A/gemiGPT/releases/tag/v0.1.0) until the macOS build is fixed.
+The installer is unsigned, so Windows SmartScreen may warn "unknown publisher" — click **More info → Run anyway**.
 
-The desktop app talks to a backend. For local use, run the backend yourself (below). To point the app at a hosted backend, set `VITE_API_BASE` before building.
+## Setup
+
+1. Install and launch GemiGPT.
+2. Settings opens on first run — paste your [OpenAI key](https://platform.openai.com/api-keys), your [Gemini key](https://aistudio.google.com/apikey), or both.
+3. Start chatting.
+
+Your keys are billed to your own provider accounts. They're stored locally on this device and sent only to the provider they belong to.
 
 ## Run it yourself
 
-**Backend**
-
-```powershell
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-python -m uvicorn app.main:app --reload --port 8000
-```
-
-**Desktop app**
+Needs [Node.js](https://nodejs.org/) and the [Rust toolchain](https://www.rust-lang.org/tools/install).
 
 ```powershell
 cd frontend
@@ -46,18 +42,7 @@ npm install
 npm run tauri dev
 ```
 
-Copy `backend/.env.example` to `backend/.env` and fill in `FERNET_KEY` and `SECRET_KEY` before anything else. Generate both with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The app refuses to start in production without them.
-
-## Configuration
-
-| Variable | Where | What |
-| --- | --- | --- |
-| `FERNET_KEY` | `backend/.env` | Encrypts stored API keys |
-| `SECRET_KEY` | `backend/.env` | Signs login tokens |
-| `DATABASE_URL` | `backend/.env` | SQLite by default, Postgres when you set it |
-| `VITE_API_BASE` | build time | Backend URL baked into the desktop app |
-
-Your OpenAI and Gemini keys are not environment variables. You enter them in the app, and they are encrypted before storage.
+To build installers: `npm run tauri build`. Tauri can target macOS and Linux as well as Windows; only Windows is released here.
 
 ## How synthesis works
 

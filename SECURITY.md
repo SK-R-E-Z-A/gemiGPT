@@ -12,6 +12,6 @@ You will get a reply within 7 days, and a fix or a decision within 30 days. You 
 
 ## Scope
 
-In scope: the FastAPI backend, the Tauri desktop app, credential encryption, and authentication.
+In scope: the Tauri desktop app, and how it stores API keys and chat history and sends requests to the model providers.
 
-Out of scope: issues that require physical access to an unlocked machine, and vulnerabilities in dependencies that do not affect this project. For those, report upstream.
+Out of scope: issues that require physical access to an unlocked machine (keys and history are stored locally by design), and vulnerabilities in dependencies that do not affect this project. For those, report upstream.
