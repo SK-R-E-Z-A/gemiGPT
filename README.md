@@ -54,4 +54,5 @@ Issues and pull requests are welcome. Bug reports go in the bug template, ideas 
 
 ## License
 
-[MIT](LICENSE)
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Saiful Kabir Reza.
+If you share this project or something built from it, keep the [NOTICE](NOTICE) file, which credits the author.
